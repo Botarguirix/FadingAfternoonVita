@@ -1,8 +1,8 @@
 # Checkpoint
 
-**28-12-2026.** En el Vita3K propio funcionan prólogo, continuar, pelea, minijuegos, hotel, coche e idiomas, a 60 imágenes y 30 pasos por segundo. **En la Vita (28-12): arranca, prepara los datos en 10 min y el primer menú va a 60; nada más visto. Ninguna consola reservada. Sin git.**
+**28-12-2026.** 0.6 publicada con: un eboot para los dos VPK (build/jugar), letras, etiquetas y núcleos en el registro, README bilingüe. Probado en la Vita (333/111). Ninguna consola reservada.
 
-- **Siguiente paso:** que una persona juegue la historia hasta un final; icono definitivo; comparar fundidos y nubes con el original en marcha. Después, consola (H6), con reserva.
+- **Siguiente paso:** ver «Qué falta» en ROADMAP.
 - **Jugar por órdenes en PC:** `tools/vivo.sh` (abre una partida, manda botones, mira o cambia variables, llama a funciones del juego con `haz`); `tools/azar.py` da un guion de botones al azar repetible.
 - **Lo mismo en Vita3K:** `tools/vivo3k.sh` (solo VPK de pruebas).
 - **Compilar:** PC `ninja -C build/pc musgo`; Vita `ninja -j4 -C build/vita`; para diagnosticar, `build/vd` (opción `RAPIDA`, compila en un minuto; no sirve para medir).

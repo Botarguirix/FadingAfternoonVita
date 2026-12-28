@@ -9,6 +9,7 @@
 #include <psp2/kernel/processmgr.h>
 #include <psp2/io/stat.h>
 #include <psp2/io/fcntl.h>
+#include <psp2/io/dirent.h>
 #include <psp2/power.h>
 #include <malloc.h>
 #include <cstdarg>
@@ -84,10 +85,11 @@ std::string guardado(const char* n){ return std::string(CARPETA "/")+n; }
 std::string partida(const char* n){ return guardado((std::string("partidas/")+n).c_str()); }
 void carpeta(const std::string& r){ for(size_t i=1;i<=r.size();i++) if(i==r.size()||r[i]=='/'||r[i]=='\\') if(r[i-1]!=':'&&r[i-1]!='/'){ Paso p; sceIoMkdir(r.substr(0,i).c_str(),0777); } }
 std::string memoriaVgl(){ struct mallinfo q=mallinfo(); auto u=[](vglMemType t){ return (unsigned)((vglMemTotal(t)-vglMemFree(t))>>20); }; unsigned n=sonN?sonN:1; char b[256]; snprintf(b,sizeof b,"monton %u de %u MiB; vitaGL VRAM %u de %u, RAM %u de %u, contigua %u de %u MiB; sonido %.2f ms por cada 1024 muestras, peor %.2f",(unsigned)q.uordblks>>20,(unsigned)_newlib_heap_size_user>>20,u(VGL_MEM_VRAM),(unsigned)(vglMemTotal(VGL_MEM_VRAM)>>20),u(VGL_MEM_RAM),(unsigned)(vglMemTotal(VGL_MEM_RAM)>>20),u(VGL_MEM_PHYCONT),(unsigned)(vglMemTotal(VGL_MEM_PHYCONT)>>20),sonUs/1000./n,sonPeor/1000.); sonUs=sonN=sonPeor=0; return b; }
-#ifdef PRUEBAS
-} std::string cuentaMem(); namespace plat { std::string memoria(){ return memoriaVgl()+" | contado MiB (video; RAM; contigua): "+cuentaMem(); }
-#else
-std::string memoria(){ return memoriaVgl(); }
-#endif
+} std::string cuentaMem(); namespace plat {
+bool pruebas(){ static int v=-1; if(v<0){ SceIoStat st; v=sceIoGetstat("app0:pruebas.txt",&st)>=0; } return v==1; }
+std::string memoria(){ return memoriaVgl()+" | contado MiB (video; RAM; contigua): "+cuentaMem(); }
+std::vector<std::string> lista(const std::string& c){ std::vector<std::string> r; SceUID d=sceIoDopen(c.c_str()); if(d<0) return r; SceIoDirent e; for(;;){ memset(&e,0,sizeof e); if(sceIoDread(d,&e)<=0) break; if(!SCE_S_ISDIR(e.d_stat.st_mode)) r.push_back(e.d_name); } sceIoDclose(d); return r; }
+// Carga de cada nucleo: lo que no ha estado parado. El cuarto lo reserva el sistema (sin CapUnlocker)
+std::string nucleos(){ static uint64_t ta=0,pa[4]={0}; SceKernelSystemInfo s; memset(&s,0,sizeof s); s.size=sizeof s; if(sceKernelGetSystemInfo(&s)<0) return "sin dato"; uint64_t t=sceKernelGetProcessTimeWide(); std::string r; for(int i=0;i<4;i++){ uint64_t p=s.cpuInfo[i].idleClock; if(ta&&(s.activeCpuMask&(0x10000u<<i)||s.activeCpuMask&(1u<<i))){ int u=(int)(100-100.0*(double)(p-pa[i])/(double)(t-ta)+.5); r+=std::to_string(i)+": "+std::to_string(u<0?0:u>100?100:u)+" %  "; } else r+=std::to_string(i)+": -  "; pa[i]=p; } ta=t; return r; }
 bool captura(const char* r){ static std::vector<uint8_t> o(960*544*3+54); presentar(); for(int i=0;i<4;i++) sceDisplayWaitVblankStart(); SceDisplayFrameBuf fb{}; fb.size=sizeof fb; if(sceDisplayGetFrameBuf(&fb,SCE_DISPLAY_SETBUF_NEXTFRAME)<0||!fb.base) return false; uint8_t c[54]={'B','M'}; auto u=[&](int i,uint32_t v){ memcpy(c+i,&v,4); }; u(2,(uint32_t)o.size()); u(10,54); u(14,40); u(18,960); u(22,544); c[26]=1; c[28]=24; memcpy(o.data(),c,54); for(int y=0;y<544;y++) for(int x=0;x<960;x++){ const uint8_t* q=(const uint8_t*)fb.base+((size_t)(543-y)*fb.pitch+x)*4; uint8_t* z=&o[54+((size_t)y*960+x)*3]; z[0]=q[2]; z[1]=q[1]; z[2]=q[0]; } SceUID h=sceIoOpen(guardado(r).c_str(),SCE_O_WRONLY|SCE_O_CREAT|SCE_O_TRUNC,0666); if(h<0) return false; sceIoWrite(h,o.data(),o.size()); sceIoClose(h); return true; }
 }

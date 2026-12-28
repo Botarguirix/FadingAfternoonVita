@@ -6,7 +6,7 @@ Orden pedido por el usuario: **completo en Vita3K primero, consola después.**
 ## Qué falta
 | Lo puede hacer la IA | Solo el usuario | Abierto |
 |---|---|---|
-| H3 y H5: jugar en Vita3K todos los sistemas | Subir relojes cuando toque la consola | Imagen definitiva del icono (hay una propia, provisional) |
+| Medir a 500/222; publicar estos cambios | Jugar y escuchar en la Vita; subir relojes | La palabra «Volume» sale en inglés salvo en español |
 
 ## Hitos
 | # | Hito | Estado |
@@ -19,9 +19,9 @@ Orden pedido por el usuario: **completo en Vita3K primero, consola después.**
 | H4 | Vita3K propio en `work/vita3k/`: arranca y prepara los datos desde los archivos de Steam | 🖥️ prólogo, pausa y 58 lugares; preparados allí solo 3 de 41 láminas, iguales a las del PC |
 | H5 | Vita3K: juego completo, sin errores y con todos los idiomas | ⬜ |
 | H6 | Vita: arranca y prepara los datos; imagen, mandos y sonido | ✅ arranque, preparación (10 min) e imagen (28-12-2026, a 333/111); mandos y sonido ⬜ |
-| H7 | Vita: 60 fps de imagen fijos en las zonas pesadas, con memoria, sonido y núcleos medidos | ⬜ |
+| H7 | Vita: 50-60 imágenes en las zonas pesadas, con memoria, sonido y núcleos medidos (objetivo cambiado por el usuario el 28-12) | ✅ 58 lugares a 333/111: mínimo 57,7, media 58,9 |
 | H8 | Vita: partida completa jugada por una persona | ⬜ |
-| H9 | Publicación: VPK solo con el motor | ⬜ |
+| H9 | Publicación: VPK solo con el motor | ✅ 0.5 preliminar (28-12-2026) |
 
 ## Comprobado en PC (28-12-2026)
 | Qué | Resultado |
@@ -70,3 +70,17 @@ Los avisos muestran los botones de la Vita en lugar de los de Xbox o teclado. Lo
 Visto en la Vita (333/111): arranque, preparación (10 min), menú, ~5 min de juego con botones automáticos, ~60 fps salvo una calle concurrida; RAM ~101 MiB, VRAM ~51 MiB, sonido 0,3–0,5 ms (pico 29).
 Sin probar en la consola: persona jugando, sonido escuchado, 500/222, coche, resto de idiomas, carga por núcleo, historia hasta un final.
 Herramienta del VPK personal (sin VitaSDK): ejecutada en PC; ese VPK no se ha instalado en una Vita.
+
+## En la Vita, 28-12-2026 (tras la 0.5, sin publicar)
+| Qué | Resultado |
+|---|---|
+| Recorrido de los 58 lugares | ✅ mínimo 57,7 imágenes/s; errores solo en 333 y 555, que no son lugares |
+| Núcleos (calle con gente) | 0: 18-34 %; 1: 11-12 %; 2: 2 %; 3: 16-22 %. No hizo falta repartir más |
+| Memoria y sonido al final del recorrido | 67 MiB de montón + 36 de gráficos; VRAM 81 MiB; sonido 0,33 ms (peor 1,62) |
+| Volumen e idioma se guardan | ✅ 80 % y ruso, al reabrir |
+| Aviso con un data.win que no es | ✅ «Versión sin probar» |
+| Letra elegida en los diálogos | ✅ vista con Jersey 15 |
+| Un solo eboot.bin en los dos VPK; registro con [..-bound]; letras (original, 15 y propias; sin las del sistema) | ✅ |
+
+## Release 0.6 (preliminar, 28-12-2026)
+Lo de la tabla anterior: letras elegibles, registro con carga por núcleo y etiquetas, un solo programa para los dos VPK y README bilingüe.

@@ -1,10 +1,9 @@
-#if !defined(__vita__) || defined(PRUEBAS)
-#define VIVO
-#endif
+#define VIVO   // las ordenes de prueba solo se leen en el VPK de pruebas (plat::pruebas)
 #include <map>
 #include <set>
 #include <array>
 // Runner: ejecuta el data.win original del usuario.
+#include "letras.h"
 #include "gfx.h"
 #include "../comun/plat.h"
 #include "extra.h"
@@ -70,12 +69,14 @@ static Vivo vivo;
 #endif
 extern int gSinSon; extern int64_t gTraEv; extern double gPrepT; void preparaTodo(); void informeDibujo(); void reiniciaFun(); void informeFun();
 // Versiones conocidas del juego, por el largo de data.win. Admitir otra es anadir una fila
+// Que frena: cada linea de rendimiento lo dice entre corchetes, con la causa
+static const char* frena(double logica,double dibujo,double espera,double codigo,double tarjeta){ const double cpu=logica+dibujo; if(codigo>8) return "[CPU-bound: preparar codigo en el hilo principal]"; if(tarjeta>8) return "[bandwidth-bound: lectura de la tarjeta]"; if(gfx::memTex()>90u<<20) return "[VMEM-bound: imagenes casi llenan la memoria de video]"; if(cpu>14) return dibujo>=logica?"[CPU-bound: envio de dibujos en un solo nucleo]":"[CPU-bound: logica del juego en un solo nucleo]"; if(espera>14) return "[GPU-bound: relleno o numero de dibujos]"; return "[sin limite: llega a tiempo]"; }
 static std::string version(const std::string& r){ static const struct{ long n; const char* t; } V[]={{706180856,"Steam 1.0.0.0 (build 21324752)"}}; Fich* f=abreF(r.c_str(),"rb"); if(!f) return ""; vaF(f,0,SEEK_END); long n=dondeF(f); cierraF(f); for(auto& x:V) if(x.n==n) return x.t; registro("[datos] version no conocida: data.win de %ld bytes\n",n); return "Versión sin probar. Probada: "+std::string(V[0].t); }
 int main(int n,char** v){ bool precarga=true; Lugares lug; Actividad act; std::string ruta,e; Recorre rec; int pasos=0,sala=0; const char* cap=nullptr; bool regYa=false; int cada=0,espia=-1,capDesde=0,rapidoHasta=0; std::string guion,mira,rama; std::vector<Llamada> llamadas; int gp=0,g0=0,g1=0,gn=4; (void)cada;
 std::vector<std::string> ar; std::string vivoDir;
 #ifdef __vita__
     // prueba.txt (opcional): las mismas opciones que en PC, una por linea
-    (void)n;(void)v; ruta=guardado("data.win"); if(FILE* f=fopen(guardado("prueba.txt").c_str(),"r")){ static char l[8192]; while(fgets(l,sizeof l,f)){ std::string s=l; while(!s.empty()&&(unsigned char)s.back()<=32) s.pop_back(); if(!s.empty()) ar.push_back(s); } fclose(f); }
+    (void)n;(void)v; ruta=guardado("data.win"); if(FILE* f=plat::pruebas()?fopen(guardado("prueba.txt").c_str(),"r"):nullptr){ static char l[8192]; while(fgets(l,sizeof l,f)){ std::string s=l; while(!s.empty()&&(unsigned char)s.back()<=32) s.pop_back(); if(!s.empty()) ar.push_back(s); } fclose(f); }
 #else
     if(n<2){ puts("uso: musgo data.win [--pasos N] [--sala N] [--captura f.bmp]"); return 2; } ruta=v[1]; for(int i=2;i<n;i++) ar.push_back(v[i]);
 #endif
@@ -115,7 +116,7 @@ std::vector<std::string> ar; std::string vivoDir;
         // cambio de sala pendiente: GameMaker no dibuja la sala vieja y da ya el primer paso de la nueva en el mismo fotograma
         for(int seguidos=0;;seguidos++){ ponMando(m); pasoTemporizadores(); R.paso(); huella(); if(!mira.empty()) mirar(mira); for(auto& ll:llamadas) if(R.pasos==ll.prox){ ll.prox=ll.cada?R.pasos+ll.cada:-1; llamar(ll.q); } if(R.irA<0||R.fin||seguidos>=10) break; }
         double b=segundos(); uL+=b-a; tl+=b-a; gfx::espia=pasos&&R.pasos==espia; const bool salto=!ver||fuerza; if(salto){ gSalto=gfx::mudo=true; presentaJuego(); gfx::mudo=gSalto=false; gfx::corte(); if(!dibujado) return; } else { gfx::grabaIni(); presentaJuego(); gfx::grabaFin(); dibujado=true; } double c=segundos(); uD+=c-b; td+=c-b; rec.cuadro((int)R.pasos,b-a,c-b); lug.cuadro((int)R.pasos,b-a,c-b); };
-    while(!R.fin&&!salir&&cuadro(m)){ double ahora=segundos(),ms=(ahora-tAnt)*1000; tAnt=ahora; if(ms>peorMs) peorMs=ms; if(ms>25){ lentos++; if(R.pasos>1) registro("[lento] paso %d sala %s: %.0f ms; logica %.0f, dibujo %.0f, espera %.0f; preparar codigo %.0f\n",(int)R.pasos,R.S.n.c_str(),ms,uL*1000,uD*1000,uP*1000,(gPrepT-prepA)*1000); informeDibujo(); if(gMideGl) informeFun(); } prepA=gPrepT; uL=uD=uP=0;
+    while(!R.fin&&!salir&&cuadro(m)){ double ahora=segundos(),ms=(ahora-tAnt)*1000; tAnt=ahora; if(ms>peorMs) peorMs=ms; if(ms>25){ lentos++; if(R.pasos>1) registro("[lento] paso %d sala %s: %.0f ms; logica %.0f, dibujo %.0f, espera %.0f; preparar codigo %.0f %s\n",(int)R.pasos,R.S.n.c_str(),ms,uL*1000,uD*1000,uP*1000,(gPrepT-prepA)*1000,frena(uL*1000,uD*1000,uP*1000,(gPrepT-prepA)*1000,0)); informeDibujo(); if(gMideGl) informeFun(); } prepA=gPrepT; uL=uD=uP=0;
         // menu del port: el juego no avanza
 #ifdef VIVO
         vivo.dir=vivoDir; if(!vivo.espera((int)(R.pasos+pausa),guion,cada,capDesde,rapidoHasta,[&]{ if(R.pasos) foto("a"); })) break;
@@ -136,8 +137,8 @@ std::vector<std::string> ar; std::string vivoDir;
         if(!pasos){ for(;;){ double q=segundos()-tickAnt; if(q>=1/60.5) break; duerme(q<1/60.5-.002?1:0); } tickAnt=segundos(); }
 #endif
         tt=segundos(); presentar(); uP=segundos()-tt; tp+=uP; if(uP>.001&&atraso>0) atraso=0; /* si la pantalla ha hecho esperar, su cola esta llena: no se debe nada */
-        static long long infAnt=0; if(paso&&R.pasos/300!=infAnt){ infAnt=R.pasos/300; static long long pMed=0,iMed=0; static gfx::Sesenta sMed; double h=segundos(),np=std::max(1.,(double)(R.pasos-pMed)); registro("[fps] %.1f imagenes/s, %.1f pasos/s (el juego pide %.0f), peor %.1f ms, %d de mas de 25 ms; %d repetidos en pantalla\n",(imagenes-iMed)/(h-tMed),(R.pasos-pMed)/(h-tMed),R.fps,peorMs,lentos,repetidos());
-            auto& s=gfx::gSes; registro("[60] de %lld pasos, %lld intermedias, %lld cortes, %lld sin poder\n",s.pasos-sMed.pasos,s.medias-sMed.medias,s.cortes-sMed.cortes,s.fallos-sMed.fallos); sMed=s; registro("[tiempo] sala %s, %d instancias, por paso: logica %.2f + dibujo %.2f + espera %.2f ms, %d dibujos, %lld instr/paso\n",R.S.n.c_str(),(int)R.insts.size(),tl*1000/np,td*1000/np,tp*1000/np,gfx::gDib,(long long)((R.instr-i0)/np)); registro("[trozos] %d leidos en %.1f ms (peor %.1f), %d sueltos, %.1f MiB, pico %.1f\n",gfx::gCar.n,gfx::gCar.ms,gfx::gCar.peor,gfx::gCar.sueltos,gfx::memTex()/1048576.,gfx::memTrozos()/1048576.); gfx::gCar=gfx::Cargas(); if(gMideGl){ registro("[gl] enviar %.2f ms\n",gTGl*1000/np); gTGl=0; }
+        static long long infAnt=0; if(paso&&R.pasos/300!=infAnt){ infAnt=R.pasos/300; static long long pMed=0,iMed=0; const long long iAnt=iMed; static gfx::Sesenta sMed; double h=segundos(),np=std::max(1.,(double)(R.pasos-pMed)); registro("[fps] %.1f imagenes/s, %.1f pasos/s (el juego pide %.0f), peor %.1f ms, %d de mas de 25 ms; %d repetidos en pantalla\n",(imagenes-iMed)/(h-tMed),(R.pasos-pMed)/(h-tMed),R.fps,peorMs,lentos,repetidos());
+            auto& s=gfx::gSes; registro("[60] de %lld pasos, %lld intermedias, %lld cortes, %lld sin poder\n",s.pasos-sMed.pasos,s.medias-sMed.medias,s.cortes-sMed.cortes,s.fallos-sMed.fallos); sMed=s; registro("[carga] sala %s: nucleos %s%s\n",R.S.n.c_str(),nucleos().c_str(),frena(tl*1000/std::max(1.,(double)(imagenes-iAnt)),td*1000/std::max(1.,(double)(imagenes-iAnt)),tp*1000/std::max(1.,(double)(imagenes-iAnt)),0,0)); registro("[tiempo] sala %s, %d instancias, por paso: logica %.2f + dibujo %.2f + espera %.2f ms, %d dibujos, %lld instr/paso\n",R.S.n.c_str(),(int)R.insts.size(),tl*1000/np,td*1000/np,tp*1000/np,gfx::gDib,(long long)((R.instr-i0)/np)); registro("[trozos] %d leidos en %.1f ms (peor %.1f), %d sueltos, %.1f MiB, pico %.1f\n",gfx::gCar.n,gfx::gCar.ms,gfx::gCar.peor,gfx::gCar.sueltos,gfx::memTex()/1048576.,gfx::memTrozos()/1048576.); gfx::gCar=gfx::Cargas(); if(gMideGl){ registro("[gl] enviar %.2f ms\n",gTGl*1000/np); gTGl=0; }
             if(R.pasos%3600>=900&&R.pasos%3600<1200&&!ar.empty()){ std::string z=memoria(); if(!z.empty()) registro("[mem] %s\n",z.c_str()); } tMed=h; pMed=R.pasos; iMed=imagenes; peorMs=0; lentos=0; tl=td=tp=0; i0=R.instr; } }
 #ifdef PGO_GEN
     plat::pgoVuelca();

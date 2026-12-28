@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <string>
+#include <vector>
 namespace plat {
 enum Boton : uint32_t { ARR=1, ABA=2, IZQ=4, DER=8, CRUZ=16, CIRC=32, CUAD=64, TRI=128, BOT_L=256, BOT_R=512, START=1024, SELECT=2048, GAT_L=4096, GAT_R=8192 };
 struct Mando { uint32_t b=0, pulsado=0; float lx=0, ly=0, rx=0, ry=0; float mx=480, my=272; uint32_t mb=0; };   // raton en 960x544; en la Vita, el panel delantero
@@ -26,6 +27,9 @@ struct Fich; Fich* abreF(const char* ruta,const char* modo); size_t leeF(void* p
 std::string recurso(const char* nombre);    // archivo que viaja con el programa
 std::string guardado(const char* nombre);   // archivo de partida
 std::string partida(const char* nombre);    // partidas y ajustes: carpeta propia, nunca encima de los originales
+bool pruebas();                              // VPK de pruebas (lleva pruebas.txt); en PC siempre
+std::vector<std::string> lista(const std::string& carpeta);   // nombres de los archivos
+std::string nucleos();                       // carga de cada nucleo desde la llamada anterior
 void carpeta(const std::string& ruta);      // crea la carpeta y las que falten
 void ponTactil(int modo);                   // gatillos L2/R2: 0 no, 1 panel trasero solo arriba, 2 trasero entero, 3 pantalla
 std::string memoria();                      // RAM, VRAM y sonido, para el registro
