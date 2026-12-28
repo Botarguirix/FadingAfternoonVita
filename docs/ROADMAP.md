@@ -66,7 +66,7 @@ Memoria: pico de los 58 lugares, con cuenta propia (`comun/mem_vita.cpp`, solo V
 ## Cambios respecto al original
 Los avisos muestran los botones de la Vita en lugar de los de Xbox o teclado. Los logros se guardan en la consola, sin Steam.
 
-## Release 0.1.0 (preliminar, 28-12-2026)
+## Release 0.5 (preliminar, 28-12-2026)
 Visto en la Vita (333/111): arranque, preparación (10 min), menú, ~5 min de juego con botones automáticos, ~60 fps salvo una calle concurrida; RAM ~101 MiB, VRAM ~51 MiB, sonido 0,3–0,5 ms (pico 29).
 Sin probar en la consola: persona jugando, sonido escuchado, 500/222, coche, resto de idiomas, carga por núcleo, historia hasta un final.
 Herramienta del VPK personal (sin VitaSDK): ejecutada en PC; ese VPK no se ha instalado en una Vita.

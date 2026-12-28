@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(MusgoRunner C CXX)
 set(CMAKE_CXX_STANDARD 17)
-set(VITA_VERSION "00.01")   # 0.0.1
+set(VITA_VERSION "00.50")   # 0.5
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
